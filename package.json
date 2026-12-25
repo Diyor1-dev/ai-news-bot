@@ -1,0 +1,23 @@
+{
+  "name": "ai-news-bot",
+  "version": "1.0.0",
+  "main": "src/bot.ts",
+  "scripts": {
+    "start": "ts-node src/bot.ts",
+    "dev": "nodemon --exec ts-node src/bot.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "grammy": "^1.48.1"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
