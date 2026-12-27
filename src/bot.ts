@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import { Bot } from "grammy";
+import { getNews } from "./news";
 
 const bot = new Bot(process.env.BOT_TOKEN as string);
 
@@ -27,6 +28,18 @@ bot.command("post", async (ctx) => {
   await ctx.api.sendMessage(process.env.CHANNEL_ID as string, text);
   ctx.reply("✅ Kanalga joylandi");
 });
+
+bot.command("news", async (ctx) => {
+  try {
+    const text = await getNews();
+    await ctx.reply(text || "Yangilik topilmadi.");
+  } catch (err) {
+    console.log("Error, news:", err);
+    await ctx.reply("Yangiliklarni olib bo'lmadi, keyinroq urinib ko'ring.");
+  }
+});
+
+bot.catch((err) => console.log("Bot xatosi:", err.error));
 
 bot.start();
 console.log("Bot ishga tushdi");
