@@ -18,13 +18,18 @@ export interface NewsItem {
   link: string;
 }
 
-export async function getNews(): Promise<NewsItem[]> {
+// count: nechta kerak, sent: oldin yuborilgan havolalar
+export async function getNews(count: number, sent: string[]): Promise<NewsItem[]> {
+  let opened = false;
   for (const url of FEEDS) {
     try {
       const feed = await parser.parseURL(url);
-      if (feed.items.length === 0) continue;
+      opened = true;
 
-      return feed.items.slice(0, 5).map((item) => ({
+      const fresh = feed.items.filter((item) => item.link && !sent.includes(item.link));
+      if (fresh.length === 0) continue;
+
+      return fresh.slice(0, count).map((item) => ({
         title: item.title ?? "",
         text: (item.contentSnippet ?? "").slice(0, 500),
         link: item.link ?? "",
@@ -33,5 +38,6 @@ export async function getNews(): Promise<NewsItem[]> {
       console.log("RSS ochilmadi:", url, (err as Error).message);
     }
   }
+  if (opened) return []; // manbalar ochildi, lekin yangi xabar yo'q
   throw new Error("Hech bir RSS manba ochilmadi");
 }
