@@ -12,16 +12,23 @@ const FEEDS = [
   "https://news.mit.edu/rss/topic/artificial-intelligence2",
 ];
 
-export async function getNews(): Promise<string> {
+export interface NewsItem {
+  title: string;
+  text: string;
+  link: string;
+}
+
+export async function getNews(): Promise<NewsItem[]> {
   for (const url of FEEDS) {
     try {
       const feed = await parser.parseURL(url);
       if (feed.items.length === 0) continue;
 
-      return feed.items
-        .slice(0, 5)
-        .map((item, i) => `${i + 1}. ${item.title}\n${item.link}`)
-        .join("\n\n");
+      return feed.items.slice(0, 5).map((item) => ({
+        title: item.title ?? "",
+        text: (item.contentSnippet ?? "").slice(0, 500),
+        link: item.link ?? "",
+      }));
     } catch (err) {
       console.log("RSS ochilmadi:", url, (err as Error).message);
     }

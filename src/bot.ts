@@ -3,6 +3,7 @@ dotenv.config();
 
 import { Bot } from "grammy";
 import { getNews } from "./news";
+import { toUzbek } from "./ai";
 
 const bot = new Bot(process.env.BOT_TOKEN as string);
 
@@ -30,9 +31,26 @@ bot.command("post", async (ctx) => {
 });
 
 bot.command("news", async (ctx) => {
+  if (ctx.from?.id !== Number(process.env.OWNER_ID)) {
+    return ctx.reply("Bu buyruq faqat egasi uchun.");
+  }
+
   try {
-    const text = await getNews();
-    await ctx.reply(text || "Yangilik topilmadi.");
+    await ctx.reply("Yangiliklar tayyorlanmoqda... ⏳");
+    const items = await getNews();
+
+    // AI ishlamasa, inglizcha sarlavhalar yuboriladi
+    let texts = items.map((item) => item.title);
+    try {
+      texts = await toUzbek(items);
+    } catch (err) {
+      console.log("Error, tarjima:", (err as Error).message);
+    }
+
+    const message = items
+      .map((item, i) => `${i + 1}. ${texts[i]}\n${item.link}`)
+      .join("\n\n");
+    await ctx.reply(message, { link_preview_options: { is_disabled: true } });
   } catch (err) {
     console.log("Error, news:", err);
     await ctx.reply("Yangiliklarni olib bo'lmadi, keyinroq urinib ko'ring.");
